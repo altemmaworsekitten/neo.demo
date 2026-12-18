@@ -1,0 +1,41 @@
+
+game.png
+size: 128, 64
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+coin
+  rotate: false
+  xy: 2, 2
+  size: 20, 20
+  orig: 20, 20
+  offset: 0, 0
+  index: -1
+enemy
+  rotate: false
+  xy: 2, 24
+  size: 24, 36
+  orig: 24, 36
+  offset: 0, 0
+  index: -1
+ground
+  rotate: false
+  xy: 24, 6
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+platform
+  rotate: false
+  xy: 54, 48
+  size: 24, 12
+  orig: 24, 12
+  offset: 0, 0
+  index: -1
+player_idle
+  rotate: false
+  xy: 28, 24
+  size: 24, 36
+  orig: 24, 36
+  offset: 0, 0
+  index: -1
