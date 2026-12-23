@@ -8,7 +8,14 @@ import com.badlogic.gdx.physics.box2d.BodyDef
 import com.badlogic.gdx.physics.box2d.PolygonShape
 import com.badlogic.gdx.physics.box2d.World
 
-class Enemy(world: World, atlas: TextureAtlas, x: Float, y: Float) {
+class Enemy(
+    world: World,
+    atlas: TextureAtlas,
+    x: Float,
+    y: Float,
+    private val minX: Float = 14f,
+    private val maxX: Float = 18f
+) {
     val body: Body
     private val sprite: Sprite =
         atlas.createSprite("enemy") ?: error("Нет региона enemy")
@@ -30,8 +37,8 @@ class Enemy(world: World, atlas: TextureAtlas, x: Float, y: Float) {
     }
 
     fun update() {
-        if (body.position.x < 14f) direction = 1f
-        if (body.position.x > 18f) direction = -1f
+        if (body.position.x < minX) direction = 1f
+        if (body.position.x > maxX) direction = -1f
         body.setLinearVelocity(direction * 1.5f, body.linearVelocity.y)
     }
 

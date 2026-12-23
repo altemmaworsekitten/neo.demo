@@ -20,28 +20,45 @@ import com.badlogic.gdx.utils.Disposable
 
 class Level(
     private val atlas: TextureAtlas,
-    private val camera: OrthographicCamera
+    private val camera: OrthographicCamera,
+    enemyCount: Int = 1,
+    coinCount: Int = Constants.TOTAL_COINS,
+    private val cull: Boolean = true
 ) : Disposable {
     val world = World(Vector2(0f, -10f), true)
     val player = Player(world, atlas, Vector2(2f, 3f))
     private val coins = Array<Coin>()
     private val pending = Array<Coin>()
-    private val enemy = Enemy(world, atlas, 16f, 2f)
+    private val enemies = Array<Enemy>()
     private val groundRegion = atlas.findRegion("ground") ?: error("Нет региона ground")
     private val platformRegion = atlas.findRegion("platform") ?: error("Нет региона platform")
     private val platforms = Array<Platform>()
     private var accumulator = 0f
 
+    val totalCoins: Int = coinCount
+    /** Сколько спрайтов попало в кадр / отсёк фрустум (для замера 8.4). */
+    var drawnSprites = 0
+        private set
+    var culledSprites = 0
+        private set
     var state: GameState = GameState.Playing
     var health = Constants.MAX_HEALTH
-    var coinsLeft = Constants.TOTAL_COINS
+    var coinsLeft = coinCount
     var onStatsChanged: (() -> Unit)? = null
 
     init {
         buildGround()
         buildPlatforms()
-        buildCoins()
+        buildCoins(coinCount)
+        buildEnemies(enemyCount)
         setupContacts()
+    }
+
+    private fun buildEnemies(count: Int) {
+        for (i in 0 until count) {
+            val x = 2f + i * 1.6f
+            enemies.add(Enemy(world, atlas, x, 2f, x - 1.2f, x + 1.2f))
+        }
     }
 
     private fun buildGround() {
@@ -77,13 +94,19 @@ class Level(
         platforms.add(Platform(x, y, halfWidth))
     }
 
-    private fun buildCoins() {
+    private fun buildCoins(count: Int) {
         val points = listOf(
             Vector2(6f, 2.9f), Vector2(9f, 2f),
             Vector2(12f, 3.7f), Vector2(16f, 2f),
             Vector2(18f, 3.3f)
         )
-        for (p in points) {
+        for (i in 0 until count) {
+            val p = if (i < points.size) {
+                points[i]
+            } else {
+                // Сетка для стресс-прогона: иначе тела накладываются друг на друга.
+                Vector2(2f + (i % 10) * 0.9f, 2.2f + (i / 10) * 0.9f)
+            }
             val def = BodyDef().apply {
                 type = BodyDef.BodyType.StaticBody
                 position.set(p)
@@ -159,8 +182,10 @@ class Level(
         }
         pending.clear()
         player.syncSprite()
-        enemy.update()
-        enemy.syncSprite()
+        for (i in 0 until enemies.size) {
+            enemies[i].update()
+            enemies[i].syncSprite()
+        }
         camera.position.x = MathUtils.lerp(camera.position.x, player.body.position.x, 0.08f)
             .coerceIn(Constants.WORLD_WIDTH / 2f, Constants.LEVEL_WIDTH - Constants.WORLD_WIDTH / 2f)
         camera.update()
@@ -170,7 +195,26 @@ class Level(
         if (state != before) onStatsChanged?.invoke()
     }
 
+
+
+    /**
+     * Камера ортографическая и не повёрнута, поэтому видимая область — простой
+     * AABB вокруг её позиции. Спрайт рисуем, только если он пересекает эту
+     * область: иначе 6000 спрайтов стресс-уровня ушли бы в SpriteBatch зря.
+     */
+    private fun visible(x: Float, y: Float, halfWidth: Float, halfHeight: Float): Boolean {
+        if (!cull) return true
+        val halfWorldWidth = Constants.WORLD_WIDTH / 2f
+        val halfWorldHeight = Constants.WORLD_HEIGHT / 2f
+        return x + halfWidth >= camera.position.x - halfWorldWidth &&
+            x - halfWidth <= camera.position.x + halfWorldWidth &&
+            y + halfHeight >= camera.position.y - halfWorldHeight &&
+            y - halfHeight <= camera.position.y + halfWorldHeight
+    }
+
     fun draw(batch: SpriteBatch) {
+        drawnSprites = 0
+        culledSprites = 0
         batch.draw(groundRegion, 0f, 0f, Constants.LEVEL_WIDTH, 1f)
         for (i in 0 until platforms.size) {
             val p = platforms[i]
@@ -178,11 +222,25 @@ class Level(
         }
         for (i in 0 until coins.size) {
             val c = coins[i]
+            if (!visible(c.body.position.x, c.body.position.y, 0.25f, 0.25f)) {
+                culledSprites++
+                continue
+            }
             c.sprite.setPosition(c.body.position.x - c.sprite.width / 2f, c.body.position.y - c.sprite.height / 2f)
             c.sprite.draw(batch)
+            drawnSprites++
         }
-        enemy.draw(batch)
+        for (i in 0 until enemies.size) {
+            val e = enemies[i]
+            if (!visible(e.body.position.x, e.body.position.y, 0.4f, 0.6f)) {
+                culledSprites++
+                continue
+            }
+            e.draw(batch)
+            drawnSprites++
+        }
         player.draw(batch)
+        drawnSprites++
     }
 
     override fun dispose() {

@@ -35,10 +35,15 @@ class CoinQuest : ApplicationAdapter() {
         assets = Assets().apply { load() }
         stage = Stage(ScreenViewport())
         Box2D.init()
-        level = Level(assets.atlas, camera)
+        level = if (Bench.enabled) {
+            Level(assets.atlas, camera, Bench.enemyCount, Bench.coinCount, !Bench.noCull)
+        } else {
+            Level(assets.atlas, camera)
+        }
+        Bench.describe(level.world.bodyCount, level.totalCoins)
         hud = Hud(assets.skin, stage).apply {
             setHealth(level.health, Constants.MAX_HEALTH)
-            setCoins(0, Constants.TOTAL_COINS)
+            setCoins(0, level.totalCoins)
             onRestart = { restartLevel() }
             onPauseToggle = { setPaused(!paused) }
         }
@@ -49,7 +54,7 @@ class CoinQuest : ApplicationAdapter() {
     private fun bindLevel() {
         level.onStatsChanged = {
             hud.setHealth(level.health, Constants.MAX_HEALTH)
-            hud.setCoins(Constants.TOTAL_COINS - level.coinsLeft, Constants.TOTAL_COINS)
+            hud.setCoins(level.totalCoins - level.coinsLeft, level.totalCoins)
             if (level.state != GameState.Playing) {
                 hud.showResult(level.state == GameState.Won)
             }
@@ -77,6 +82,7 @@ class CoinQuest : ApplicationAdapter() {
 
     override fun render() {
         val delta = Gdx.graphics.deltaTime.coerceAtMost(0.05f)
+        Bench.frame(delta)
         if (!paused && level.state == GameState.Playing) {
             readMovement()
             level.player.update(delta, move, jumpRequested)
@@ -89,6 +95,7 @@ class CoinQuest : ApplicationAdapter() {
         batch.begin()
         level.draw(batch)
         batch.end()
+        Bench.drawStats(level.drawnSprites, level.culledSprites)
         stage.act(delta)
         stage.draw()
     }
@@ -102,10 +109,14 @@ class CoinQuest : ApplicationAdapter() {
 
     private fun restartLevel() {
         level.dispose()
-        level = Level(assets.atlas, camera)
+        level = if (Bench.enabled) {
+            Level(assets.atlas, camera, Bench.enemyCount, Bench.coinCount, !Bench.noCull)
+        } else {
+            Level(assets.atlas, camera)
+        }
         bindLevel()
         hud.setHealth(level.health, Constants.MAX_HEALTH)
-        hud.setCoins(0, Constants.TOTAL_COINS)
+        hud.setCoins(0, level.totalCoins)
         paused = false
         jumpRequested = false
         hud.showPaused(false)

@@ -1,0 +1,29 @@
+# JFR — after (2000 врагов, 4000 монет, 5 с, settings=profile + ExecutionSample period=1 ms)
+
+## Количество событий
+ jdk.ObjectAllocationSample                 82          1145
+ jdk.ExecutionSample                        36           360
+
+## Топ кадров (leaf, по числу семплов)
+      3 com.badlogic.gdx.physics.box2d.Body.getPosition() line: 187
+      2 sun.security.provider.SHA.implCompress0(byte[], int) line: 202
+      2 java.util.zip.ZipCoder$UTF8ZipCoder.hasTrailingSlash(byte[], int) line: 303
+      2 java.util.DualPivotQuicksort.sort(DualPivotQuicksort$Sorter, float[], int, int, int) line: 2614
+      1 sun.security.provider.SHA.implCompress0(byte[], int) line: 191
+      1 sun.security.provider.SHA.implCompress0(byte[], int) line: 174
+      1 sun.security.provider.SHA.implCompress0(byte[], int) line: 169
+      1 sun.security.provider.SHA.implCompress0(byte[], int) line: 157
+      1 sun.security.provider.ByteArrayAccess.b2iBig64(byte[], int, int[]) line: 116
+      1 sun.security.provider.ByteArrayAccess.b2iBig64(byte[], int, int[]) line: 112
+      1 sun.security.provider.ByteArrayAccess.b2iBig64(byte[], int, int[]) line: 103
+      1 org.lwjgl.system.libffi.FFIClosure.nuser_data(long) line: 204
+
+## Кадры приложения (где угодно в стеке)
+     28 ru.practice.coinquest.lwjgl3.Lwjgl3Launcher.main(String[])
+      9 ru.practice.coinquest.CoinQuest.render()
+      4 ru.practice.coinquest.Level.update(float)
+      3 ru.practice.coinquest.Bench.report()
+      3 ru.practice.coinquest.Bench.frame(float)
+      2 ru.practice.coinquest.Enemy.update()
+      2 ru.practice.coinquest.CoinQuest.create()
+      1 ru.practice.coinquest.Assets.load()

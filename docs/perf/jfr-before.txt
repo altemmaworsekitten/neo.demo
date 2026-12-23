@@ -1,0 +1,32 @@
+# JFR — before (2000 врагов, 4000 монет, 5 с, settings=profile + ExecutionSample period=1 ms)
+
+## Количество событий
+ jdk.ExecutionSample                       143          1430
+ jdk.ObjectAllocationSample                 82          1144
+
+## Топ кадров (leaf, по числу семплов)
+     95 com.badlogic.gdx.graphics.g2d.Sprite.draw(Batch) line: 587
+     16 com.badlogic.gdx.graphics.g2d.Sprite.getVertices() line: 533
+      4 com.badlogic.gdx.graphics.g2d.SpriteBatch.draw(Texture, float[], int, int) line: 582
+      2 sun.security.provider.SHA.implCompress0(byte[], int) line: 202
+      1 sun.security.provider.SHA.implCompress0(byte[], int) line: 191
+      1 sun.security.provider.SHA.implCompress0(byte[], int) line: 157
+      1 sun.security.provider.ByteArrayAccess.b2iBig64(byte[], int, int[]) line: 109
+      1 sun.security.provider.ByteArrayAccess.b2iBig64(byte[], int, int[]) line: 105
+      1 ru.practice.coinquest.Enemy.draw(SpriteBatch) line: 49
+      1 kotlin.jvm.internal.Intrinsics.throwParameterIsNullNPE(String) line: 140
+      1 jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(String) line: 757
+      1 java.util.zip.ZipUtils.CH(byte[], int) line: 203
+
+## Кадры приложения (где угодно в стеке)
+    138 ru.practice.coinquest.lwjgl3.Lwjgl3Launcher.main(String[])
+    128 ru.practice.coinquest.CoinQuest.render()
+    117 ru.practice.coinquest.Level.draw(SpriteBatch)
+    117 ru.practice.coinquest.Enemy.draw(SpriteBatch)
+      5 ru.practice.coinquest.Level.update(float)
+      3 ru.practice.coinquest.Bench.report()
+      3 ru.practice.coinquest.Bench.frame(float)
+      2 ru.practice.coinquest.Enemy.syncSprite()
+      1 ru.practice.coinquest.Level.buildCoins(int)
+      1 ru.practice.coinquest.Enemy.update()
+      1 ru.practice.coinquest.CoinQuest.create()
