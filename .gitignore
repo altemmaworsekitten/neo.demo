@@ -58,6 +58,7 @@ www-test/
 
 ## IntelliJ, Android Studio:
 .idea/
+.vscode/
 *.ipr
 *.iws
 *.iml
@@ -147,6 +148,7 @@ nb-configuration.xml
 ## OS-Specific:
 .DS_Store
 Thumbs.db
+*.log
 
 ## Miscellaneous:
 *~

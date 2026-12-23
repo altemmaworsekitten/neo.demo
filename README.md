@@ -16,6 +16,12 @@ training, day 5).
 Collect all five coins without touching the patrol enemy. Three hits end the
 run; collecting every coin wins it.
 
+## Requirements
+
+- JDK **17+** to build and run from source (the Construo packages bundle their own JVM).
+- Git LFS: assets are tracked through LFS (`.gitattributes`); run `git lfs pull`
+  after cloning, otherwise textures and fonts come back as pointer stubs.
+
 ## Run
 
 ```sh
