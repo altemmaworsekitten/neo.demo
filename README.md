@@ -3,7 +3,19 @@
 2D platformer prototype built with LibGDX 1.14 + Kotlin (college practical
 training, day 5).
 
-**Version: 1.0.0** · LibGDX 1.14.2 · Kotlin 2.5 · JVM (JDK 17+)
+**Version: 1.1.0** · LibGDX 1.14.2 · Kotlin 2.5 · JVM (JDK 17+)
+
+## Питч
+
+**Питч (30 сек):** «CoinQuest — 2D-платформер на LibGDX 1.14 + Kotlin: соберите пять
+монет, не попавшись патрульному врагу. Уникальность: фиксированный шаг Box2D, все
+спрайты в одном атласе TexturePacker, HUD на Scene2D и готовые пакеты со своей JVM
+на Linux / Windows / Mac. Статус: JAR 1.1.0.»
+
+**Core loop:** «бегай и прыгай по платформам → собирай монеты → избегай врага
+(3 попадания — проигрыш) → собери все пять и победи».
+
+**USP:** атлас + Box2D с фиксированным шагом + Construo-пакеты со встроенной JVM.
 
 ## Controls
 
